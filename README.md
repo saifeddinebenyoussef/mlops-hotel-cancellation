@@ -1,0 +1,65 @@
+# Prédiction d'annulation de réservation d'hôtel
+
+Projet MLOps en binôme (Saif, Chaima).
+
+Données -> Modèle -> MLflow -> Registry -> API -> Docker -> CI/CD
+
+## Lancer la partie 1
+
+    python -m venv venv
+    venv\Scripts\activate          (Linux/macOS : source venv/bin/activate)
+    pip install -r requirements-dev.txt
+    python data/prepare_data.py    (télécharge les données, crée l'échantillon)
+    python training/train_model.py
+
+## Données
+
+Hotel Booking Demand (version publiée par TidyTuesday, 2020-02-11).
+Le fichier complet `data/hotels.csv` n'est pas versionné.
+
+## Choix de préparation
+
+- Découpage par date d'arrivée : train avant juillet 2016,
+  validation de juillet à décembre 2016, test en 2017.
+- Colonnes exclues (connues trop tard ou révélant la réponse) :
+  reservation_status, reservation_status_date, required_car_parking_spaces,
+  assigned_room_type, booking_changes, days_in_waiting_list, country.
+- agent et company exclues : identifiants, souvent manquants.
+
+## Amélioration du modèle
+
+Trois pistes testées une à une, choix faits sur la validation uniquement ;
+le test n'a été évalué qu'une fois, à la fin. Détail des essais dans
+`docs/REFLEXION.md`, script dans `training/experiments.py`.
+
+- **Seuil de décision : gardé.** Le seuil qui maximise le F1 est cherché
+  sur la validation (0,40 pour le modèle final). Il est enregistré dans le
+  modèle (`FixedThresholdClassifier`) : `model.predict()` l'applique, l'API
+  doit donc appeler `predict()` et non comparer `predict_proba()` à 0,5.
+  Il figure aussi dans `models/metrics.json`.
+- **Nouvelles variables : abandonnées.** Durée totale du séjour, nombre total
+  de personnes, part du type de chambre dans l'hôtel : gains de 0,001 à
+  0,004 de F1, dans le bruit d'une graine aléatoire à l'autre.
+- **Hyperparamètres : gardés.** Des arbres plus petits généralisent mieux à la
+  période suivante : `learning_rate=0.03`, `max_iter=100`,
+  `max_leaf_nodes=15`, `min_samples_leaf=100`.
+
+Gradient boosting, validation :
+
+| Étape                  | Seuil | F1    | ROC-AUC | Précision | Rappel |
+|------------------------|-------|-------|---------|-----------|--------|
+| Départ                 | 0,50  | 0,632 | 0,801   | 0,746     | 0,548  |
+| + seuil                | 0,36  | 0,656 | 0,801   | 0,641     | 0,670  |
+| + hyperparamètres      | 0,40  | 0,688 | 0,823   | 0,760     | 0,628  |
+
+Test (2017) :
+
+| Modèle  | Seuil | F1    | ROC-AUC | Précision | Rappel |
+|---------|-------|-------|---------|-----------|--------|
+| Ancien  | 0,50  | 0,651 | 0,816   | 0,710     | 0,601  |
+| Nouveau | 0,40  | 0,659 | 0,815   | 0,692     | 0,628  |
+
+**Le gain sur le test est faible** : +0,008 de F1, ROC-AUC inchangé. Le
+modèle détecte un peu plus d'annulations (rappel +0,027) au prix d'un peu de
+précision. Le gain de validation (+0,056) est surestimé, puisque modèle,
+seuil et hyperparamètres y ont été choisis.
