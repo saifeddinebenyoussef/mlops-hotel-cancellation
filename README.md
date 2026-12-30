@@ -73,3 +73,15 @@ seuil et hyperparamètres y ont été choisis.
 
 Les runs sont choisis selon le F1 de validation. Seul le meilleur est évalué
 sur le test.
+
+## Registry et API (partie 4)
+
+    python training/train_mlflow.py         (si mlflow.db n'existe pas encore)
+    python registry/register_model.py       (registry + alias champion)
+    python registry/load_champion.py        (vérification)
+    python registry/exporter_modele.py      (copie dans api/model/)
+    pytest tests -v
+    uvicorn api.app:app --reload            (http://127.0.0.1:8000/docs)
+
+`/predict` renvoie un score de risque (non calibré, car les classes sont
+pondérées), la décision selon le seuil du modèle et une action conseillée.
