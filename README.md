@@ -85,3 +85,21 @@ sur le test.
 
 `/predict` renvoie un score de risque (non calibré, car les classes sont
 pondérées), la décision selon le seuil du modèle et une action conseillée.
+
+## Docker (partie 5)
+
+Docker Desktop doit être démarré.
+
+    docker compose -f docker/docker-compose.yml up --build
+
+- API : http://localhost:8000/docs
+- MLflow : http://localhost:5000
+
+Arrêt : `Ctrl+C`, puis `docker compose -f docker/docker-compose.yml down`.
+Les runs restent dans le volume `mlflow-data`.
+
+Pour remplir le serveur MLflow du conteneur (PowerShell) :
+
+    $env:MLFLOW_TRACKING_URI="http://localhost:5000"
+    python training/train_mlflow.py
+    Remove-Item Env:MLFLOW_TRACKING_URI

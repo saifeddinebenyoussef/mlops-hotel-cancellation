@@ -1,0 +1,24 @@
+name: hotel-cancellation
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: hotel-cancellation-api
+    ports:
+      - "8000:8000"
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.19.0
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+
+volumes:
+  mlflow-data:
