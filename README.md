@@ -103,3 +103,18 @@ Pour remplir le serveur MLflow du conteneur (PowerShell) :
     $env:MLFLOW_TRACKING_URI="http://localhost:5000"
     python training/train_mlflow.py
     Remove-Item Env:MLFLOW_TRACKING_URI
+
+## CI/CD (partie 6)
+
+**GitHub Actions** (`.github/workflows/ci.yml`) : installation, entraînement sur
+l'échantillon, tests, construction et vérification de l'image. L'image n'est
+publiée sur GHCR que lors d'un push sur `develop`.
+
+    docker run -p 8000:8000 ghcr.io/saifeddinebenyoussef/mlops-hotel-cancellation:latest
+
+L'image contient le modèle champion versionné dans `api/model/`. Le modèle
+entraîné par la CI sert seulement à vérifier que la chaîne fonctionne.
+
+**Jenkins** (`Jenkinsfile`) : mêmes étapes. Il faut Docker sur l'agent, un
+identifiant `ghcr` (utilisateur + jeton `write:packages`) et un webhook GitHub
+vers `<adresse-jenkins>/github-webhook/`.
