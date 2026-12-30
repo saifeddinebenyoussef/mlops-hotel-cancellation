@@ -1,3 +1,4 @@
 -r requirements.txt
 jupyter
 pytest
+httpx==0.29.0

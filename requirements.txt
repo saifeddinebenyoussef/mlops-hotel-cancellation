@@ -3,3 +3,6 @@ numpy
 scikit-learn==1.9.1
 joblib
 mlflow==3.19.0
+fastapi==0.170.6
+uvicorn==0.54.0
+pydantic==2.13.5
