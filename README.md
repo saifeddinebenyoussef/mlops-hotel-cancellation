@@ -63,3 +63,13 @@ Test (2017) :
 modèle détecte un peu plus d'annulations (rappel +0,027) au prix d'un peu de
 précision. Le gain de validation (+0,056) est surestimé, puisque modèle,
 seuil et hyperparamètres y ont été choisis.
+
+## Suivi MLflow (partie 3)
+
+    python training/train_mlflow.py     (un run par modèle)
+    python training/train_autolog.py    (suivi automatique)
+    python training/lire_runs.py        (comparaison des runs)
+    mlflow ui --backend-store-uri sqlite:///mlflow.db    (http://127.0.0.1:5000)
+
+Les runs sont choisis selon le F1 de validation. Seul le meilleur est évalué
+sur le test.
