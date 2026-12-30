@@ -2,3 +2,4 @@ pandas
 numpy
 scikit-learn==1.9.1
 joblib
+mlflow==3.19.0
