@@ -1,0 +1,5 @@
+# Tout est exclu, sauf ce que l'image utilise.
+*
+!requirements.txt
+!api/
+**/__pycache__
