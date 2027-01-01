@@ -115,6 +115,9 @@ publiée sur GHCR que lors d'un push sur `develop`.
 L'image contient le modèle champion versionné dans `api/model/`. Le modèle
 entraîné par la CI sert seulement à vérifier que la chaîne fonctionne.
 
-**Jenkins** (`Jenkinsfile`) : mêmes étapes. Il faut Docker sur l'agent, un
-identifiant `ghcr` (utilisateur + jeton `write:packages`) et un webhook GitHub
-vers `<adresse-jenkins>/github-webhook/`.
+**Jenkins** (`Jenkinsfile`) : serveur dans Docker (`jenkins/`), job
+multibranche, identifiant `github-pat` et webhook GitHub via ngrok.
+
+    docker compose -f jenkins/docker-compose.yml up -d --build   (http://localhost:8080)
+    ngrok http 8080
+    webhook : https://<adresse-ngrok>/github-webhook/

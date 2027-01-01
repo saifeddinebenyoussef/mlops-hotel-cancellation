@@ -1,0 +1,15 @@
+# Un seul service : le serveur Jenkins
+services:
+  jenkins:
+    build: .
+    container_name: jenkins
+    # root : nécessaire pour le socket Docker de Docker Desktop (TP)
+    user: root
+    ports:
+      - "8080:8080"
+    volumes:
+      - jenkins-data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+volumes:
+  jenkins-data:
