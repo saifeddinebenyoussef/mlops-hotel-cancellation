@@ -2,9 +2,36 @@
 
 Projet MLOps en binôme (Saif, Chaima).
 
-Données -> Modèle -> MLflow -> Registry -> API -> Docker -> CI/CD
+## Schéma de la chaîne
 
-## Lancer la partie 1
+```mermaid
+flowchart TD
+    A[Données<br>préparation et découpage temporel] --> B[Modèle<br>scikit-learn]
+    B --> C[MLflow<br>suivi des essais]
+    C --> D[Registry<br>alias champion]
+    D --> E[Export du modèle<br>api/model/]
+    E --> F[API FastAPI<br>et tests]
+    F --> G[git push]
+    G --> H[GitHub Actions<br>test, image, vérification]
+    G -->|webhook via ngrok| J[Jenkins<br>test, image]
+    H -->|develop seulement| R[(GHCR<br>latest et SHA)]
+    J -->|develop seulement| S[(GHCR<br>jenkins-numéro)]
+    R --> K[docker run<br>API dans un conteneur]
+```
+
+## Résultats
+
+Gradient boosting, seuil 0,40 : F1 **0,688** et ROC-AUC **0,823** en validation,
+F1 **0,659** et ROC-AUC **0,815** sur le test 2017.
+
+## Répartition du travail
+
+| Membre | Parties |
+|--------|---------|
+| Saif eddine Ben Youssef | 1. Modèle, 4. Registry et API, 6. CI/CD |
+| Chaima Ben Hania | 2. Git, 3. MLflow, 5. Docker |
+
+## Installation et modèle (partie 1)
 
     python -m venv venv
     venv\Scripts\activate          (Linux/macOS : source venv/bin/activate)
